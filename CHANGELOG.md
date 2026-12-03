@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 (3 December 2026)
+
+- Authorship check: resolves author references to the full Person node, and looks only at the page's own article, not teasers in a list. Found on a test run of kuraib.site, where it raised 43 false alarms.
+- Directory edition (`directory/`): a Markdown-only edition for the Claude plugin directory.
+
 ## 1.0.0 (3 December 2026)
 
 First public release by Kuraib Ali.

@@ -3,6 +3,6 @@
   "owner": { "name": "Kuraib Ali" },
   "description": "SEO plugins by Kuraib Ali (kuraib.site).",
   "plugins": [
-    { "name": "verified-seo", "source": "./", "description": "SEO audits you can trust: every finding evidenced and re-checked live by skeptic agents.", "version": "1.0.0", "category": "marketing", "tags": ["seo", "audit", "ai-search"] }
+    { "name": "verified-seo", "source": "./", "description": "SEO audits you can trust: every finding evidenced and re-checked live by skeptic agents.", "version": "1.0.1", "category": "marketing", "tags": ["seo", "audit", "ai-search"] }
   ]
 }

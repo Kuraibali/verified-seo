@@ -158,8 +158,10 @@ const ART = ['Article', 'BlogPosting', 'NewsArticle', 'TechArticle', 'Report', '
 const anon = []
 for (const p of ix) {
   const nodes = nodesOf(p)
-  const byId = new Map(nodes.filter((n) => n['@id']).map((n) => [n['@id'], n]))
-  for (const n of nodes.filter((x) => typesOf(x).some((t) => ART.includes(t)))) {
+  const byId = new Map(nodes.filter((n) => n['@id'] && n['@type']).map((n) => [n['@id'], n]))
+  // Only the page's own top-level entities: article teasers nested in a list or hub are not the page's article.
+  const top = (p.jsonld || []).filter((j) => j.ok).flatMap((j) => [].concat(j.data)).flatMap((d) => (d && d['@graph'] ? [].concat(d['@graph']) : [d])).filter((d) => d && typeof d === 'object')
+  for (const n of top.filter((x) => typesOf(x).some((t) => ART.includes(t)))) {
     const au = [].concat(n.author || []).map((a) => (a && typeof a === 'object' && a['@id'] && !a['@type'] ? byId.get(a['@id']) || a : a))
     if (!au.some((a) => a && typeof a === 'object' && typesOf(a).includes('Person'))) anon.push({ url: p.url, author: au.map((a) => (a && typeof a === 'object' ? `${typesOf(a).join('/')} ${a.name || a['@id'] || ''}`.trim() : String(a))).join(', ') || 'none' })
   }
