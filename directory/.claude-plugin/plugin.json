@@ -9,6 +9,9 @@
   "homepage": "https://github.com/Kuraibali/verified-seo",
   "repository": "https://github.com/Kuraibali/verified-seo",
   "license": "MIT",
+  "privacyPolicyUrl": "https://github.com/Kuraibali/verified-seo/blob/main/directory/PRIVACY.md",
+  "supportUrl": "https://github.com/Kuraibali/verified-seo/issues",
+  "documentationUrl": "https://github.com/Kuraibali/verified-seo/blob/main/directory/README.md",
   "keywords": [
     "seo",
     "audit",
