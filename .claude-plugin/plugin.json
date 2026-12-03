@@ -1,0 +1,10 @@
+{
+  "name": "verified-seo",
+  "version": "1.0.0",
+  "description": "SEO audits you can trust: a zero-dependency crawler and about 60 rule checks, then 12 specialist agents confirm each issue with evidence and 2 skeptics re-check every finding live. The score counts verified findings only.",
+  "author": { "name": "Kuraib Ali", "url": "https://kuraib.site" },
+  "homepage": "https://github.com/Kuraibali/verified-seo",
+  "repository": "https://github.com/Kuraibali/verified-seo",
+  "license": "MIT",
+  "keywords": ["seo", "audit", "technical-seo", "schema", "hreflang", "ai-search", "geo", "multi-agent", "workflow"]
+}

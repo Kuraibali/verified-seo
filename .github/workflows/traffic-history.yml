@@ -1,0 +1,49 @@
+# Keeps GitHub's traffic numbers (clones, views) beyond the 14 days GitHub shows.
+# Clones are the closest signal to plugin installs: installing the plugin clones this repo.
+# Setup: add a repository secret TRAFFIC_TOKEN, a fine-grained token for this repo with
+# "Administration: Read-only" access. Without the secret the job does nothing.
+name: Traffic history
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Save the last 14 days of traffic
+        env:
+          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$TRAFFIC_TOKEN" ]; then echo "No TRAFFIC_TOKEN secret: nothing to do."; exit 0; fi
+          api() { curl -fsS -H "Authorization: Bearer $TRAFFIC_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/traffic/$1"; }
+          api clones > clones.json
+          api views > views.json
+          node -e '
+            const fs = require("fs")
+            const file = "stats/traffic.csv"
+            const rows = new Map()
+            if (fs.existsSync(file)) for (const line of fs.readFileSync(file, "utf8").trim().split("\n").slice(1)) rows.set(line.split(",")[0], line.split(","))
+            const clones = JSON.parse(fs.readFileSync("clones.json", "utf8")).clones || []
+            const views = JSON.parse(fs.readFileSync("views.json", "utf8")).views || []
+            const day = (t) => t.slice(0, 10)
+            for (const c of clones) { const r = rows.get(day(c.timestamp)) || [day(c.timestamp), 0, 0, 0, 0]; r[1] = c.count; r[2] = c.uniques; rows.set(r[0], r) }
+            for (const v of views) { const r = rows.get(day(v.timestamp)) || [day(v.timestamp), 0, 0, 0, 0]; r[3] = v.count; r[4] = v.uniques; rows.set(r[0], r) }
+            fs.mkdirSync("stats", { recursive: true })
+            const out = ["date,clones,unique_cloners,views,unique_visitors", ...[...rows.values()].sort((a, b) => String(a[0]).localeCompare(String(b[0]))).map((r) => r.join(","))]
+            fs.writeFileSync(file, out.join("\n") + "\n")
+          '
+          rm clones.json views.json
+          if git diff --quiet -- stats; then echo "No new traffic."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats/traffic.csv
+          git commit -m "Traffic history: $(date -u +%Y-%m-%d)"
+          git push
